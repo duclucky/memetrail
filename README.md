@@ -7,9 +7,9 @@ Mainnet RPC checks transaction context.
 No account, wallet connection, signing, custody or trading.
 
 ## Feature pages
-The r63 web UI uses separate routes: Home (/), Discover (/discover),
+The web UI uses separate routes: Home (/), Discover (/discover),
 Investigate (/stories), Compare (/compare), History (/history) and Docs (/docs).
-Home retains the decorative animated core; the renderer is not loaded by tools.
+Home retains the decorative animated core; the renderer is not loaded by tools.\nThe core moves by default even with system motion effects off, without a visible\nPlay/Pause control. It still pauses while offscreen or in a background tab.\nAll pages use the same logo, right-aligned desktop navigation and mobile Menu.
 Docs includes first use, event methodology, data limits and private API/MCP guides.
 Start forms and Docs work without JavaScript; device history remains local.
 
@@ -66,7 +66,7 @@ live price. Expired verification reports return 409 and require reloading.
 All market requests are Solana scoped; /key is entitlement-only. The reader
 validates Mainnet genesis. Users cannot supply upstream endpoints.
 The animated hero is decorative and never represents live market observations;
-reduced motion, offscreen pause and a WebGL fallback are supported.
+the decorative core plays by default even with system motion effects disabled.\nIt pauses offscreen/background and has a WebGL fallback; there is no Play/Pause control.\nAll feature and report routes share the same desktop header and mobile Menu.
 
 ## Run your own instance
 

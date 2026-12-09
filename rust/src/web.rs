@@ -293,11 +293,7 @@ fn fallback_stories(
                 script type="module" src="/assets/investigation.js" {}
             }
             body class=(if landing {"story-screen lab-home"} else {"story-screen"}) {
-                a.skip href="#main" { "Skip to story" }
-                header.story-header {
-                    a.story-brand href="/" { strong { "MemeTrail" } span { "Solana Mainnet · Read-only" } }
-                    nav aria-label="Main navigation" { a href="#story-methodology" { "How it works" } }
-                }
+                (pages::navigation_to("investigate", "#main"))
                 main.story-page id="main" {
                     @if landing {
                         (maud::PreEscaped(include_str!("assets/fallback-hero.html")))
@@ -514,8 +510,7 @@ fn fallback_comparison(
     link rel="stylesheet" href="/assets/base.css";link rel="stylesheet" href="/assets/stories.css";link rel="stylesheet" href="/assets/lab.css";
    }
    body.story-screen {
-    a.skip href="#main" {"Skip to comparison"}
-    header.story-header {a.story-brand href="/" {strong{"MemeTrail"}span{"Market investigation"}}nav aria-label="Main navigation" {a href="/stories" {"Explore a token"}}}
+    (pages::navigation_to("compare", "#main"))
     main.story-page id="main" {
      section.story-intro {p.story-eyebrow{"SAME TOKEN / SAME UTC WINDOW"}h1{"Compare the markets."}p{"Read each pool’s price, activity and coverage side by side."}}
      @if let Some(error)=error {aside.story-error role="alert" {h2{"Comparison unavailable"}p{(error)}}}
@@ -562,6 +557,14 @@ fn fallback_comparison(
 }
 
 fn stitch_shell(payload: serde_json::Value, fallback: Html<String>) -> Html<String> {
+    let active = match payload["view"].as_str() {
+        Some("discovery") => "discover",
+        Some("compare") => "compare",
+        _ => "investigate",
+    };
+    let navigation = pages::navigation(active).into_string();
+    let shell =
+        include_str!("assets/workbench.html").replace("<!-- SHARED_NAVIGATION -->", &navigation);
     let json = serde_json::to_string(&payload)
         .expect("typed workbench bootstrap")
         .replace('&', "\\u0026")
@@ -576,7 +579,7 @@ fn stitch_shell(payload: serde_json::Value, fallback: Html<String>) -> Html<Stri
         .unwrap_or("");
     Html(format!(
         r##"<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0F1112"><title>MemeTrail · Market investigation</title><link rel="icon" href="/assets/memetrail-mark.svg"><link rel="stylesheet" href="/assets/workbench.css"><script type="module" src="/assets/workbench.js"></script><script type="module" src="/assets/discovery.js"></script><link rel="stylesheet" href="/assets/technical.css"><link rel="stylesheet" href="/assets/pages.css"></head><body>{}<script id="memetrail-bootstrap" type="application/json">{json}</script><noscript><p>Event-time markers require JavaScript. The server-rendered report and UTC controls remain usable below.</p><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/stories.css"><link rel="stylesheet" href="/assets/technical.css">{body}</noscript></body></html>"##,
-        include_str!("assets/workbench.html")
+        shell
     ))
 }
 pub(crate) fn stories(
@@ -615,7 +618,7 @@ pub(crate) fn discovery(
  (DOCTYPE)
  html lang="en" {
   head { meta charset="utf-8"; title { "MemeTrail · Find a Solana token" } }
-  body { main {
+  body { (pages::navigation_to("discover", "#main")) main id="main" {
    h1 { "Find a token on Solana" }
    p { "Search provider-supplied names, symbols or addresses. Check the mint; these are not safety labels or a verified memecoin category." }
    form method="get" action="/discover" {

@@ -1,5 +1,36 @@
+# Verification status — shared header and default hero motion
+The public source includes the reviewed r65 UI candidate: one shared header for
+feature pages, reports and no-JS reports; identical logo, desktop navigation on
+the right, mobile Menu and active links. Share/Export sit outside the header.
+The decorative Home core moves even when system motion effects are disabled,
+without a visible Play/Pause control, and still pauses offscreen/background.
+
+## Executed candidate checks
+92 Rust tests and9 Node focus tests PASS;15 optional Rust tests ignored.
+Formatting, strict Clippy and locked offline release build PASS.
+The shared-header regression reproduced the old Discover mismatch, then passed
+Chromium/Firefox/WebKit at1258/390px:8 routes/profile and positive no-JS reports,
+active links, mobile menu, event modal focus/inert, pinned comparison window and
+Share/Export.8 actual serving responses (including a source investigation and
+two-pool report) were captured once; the browser matrix replayed those HTML
+documents with actual candidate assets. These are not48 fresh provider lookups.
+Three axe audits found zero reported WCAG violations; this is not complete
+accessibility certification. Desktop/mobile screenshots were reviewed.
+All6 motion profiles and12 preference cases PASS, including fallback behavior.
+The initial replay-harness failure was Chromium's local-address resource policy;
+it was retained and fixed by testing the actual loopback origin, without disabling
+browser security or changing product code to hide the failure.
+
+## Deployment and qualification
+The reviewed UI is available in the owner's private preview. The main r63 app
+remains frozen during its independently tracked24-hour qualification.
+R65 is not claimed to have passed24 hours or to be deployed to that main role.
+Reader, gateway, database, quota and provider/analysis/hash contracts are unchanged.
+No new paid service, transaction, quota reset or contest submission.
+
+## Prior r63 evidence
 # Verification status — r63
-The public source now includes separate feature pages, an animated Home core,
+The r63 source included separate feature pages, an animated Home core,
 server-rendered Docs and configurable browser acceptance harnesses.
 Provider/analysis/hash/SDK contracts and dependency manifests remain unchanged.
 See [release testing](RELEASE_TESTING.md) for the required process.

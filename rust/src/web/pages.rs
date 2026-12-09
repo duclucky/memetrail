@@ -2,20 +2,23 @@ use super::*;
 use crate::history::compare::CompareQuery;
 
 pub(crate) fn navigation(active: &str) -> Markup {
+    navigation_to(active, "#app-main")
+}
+pub(super) fn navigation_to(active: &str, target: &str) -> Markup {
     html! {
-        a.skip href="#app-main" { "Skip to content" }
+        a.skip href=(target) { "Skip to content" }
         header.site-header {
             a.site-brand href="/" aria-label="MemeTrail home" { "MEME " span { "//" } " TRAIL" }
             nav.site-navigation aria-label="Main navigation" {
                 @for (key, href, label) in [("home","/","Home"),("discover","/discover","Discover"),("investigate","/stories","Investigate"),("compare","/compare","Compare"),("history","/history","History"),("docs","/docs","Docs")] {
-                    a href=(href) aria-current=[(key==active).then_some("page")] { (label) }
+                    a href=(href) data-nav=(key) aria-current=[(key==active).then_some("page")] { (label) }
                 }
             }
             details.site-mobile-menu {
                 summary { "Menu" }
                 nav aria-label="Mobile navigation" {
                     @for (key, href, label) in [("home","/","Home"),("discover","/discover","Discover"),("investigate","/stories","Investigate"),("compare","/compare","Compare"),("history","/history","History"),("docs","/docs","Docs")] {
-                        a href=(href) aria-current=[(key==active).then_some("page")] { (label) }
+                        a href=(href) data-nav=(key) aria-current=[(key==active).then_some("page")] { (label) }
                     }
                 }
             }

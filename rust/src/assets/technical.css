@@ -67,3 +67,5 @@ body[data-view=landing] .notice-banner{margin:20px clamp(20px,4vw,64px)}
 
 @keyframes core-fallback-drift{from{transform:translateY(2px) rotate(-1.6deg) scale(.985)}to{transform:translateY(-2px) rotate(1.6deg) scale(1.015)}}
 .signal-art[data-engine=fallback] .signal-fallback{transform-origin:50% 50%;animation:core-fallback-drift 24s ease-in-out infinite alternate;animation-play-state:var(--fallback-play,paused)}
+
+@media(prefers-reduced-motion:reduce){.signal-art[data-motion-policy=always][data-engine=fallback] .signal-fallback{animation:core-fallback-drift 24s ease-in-out infinite alternate!important;animation-play-state:var(--fallback-play,paused)!important}}

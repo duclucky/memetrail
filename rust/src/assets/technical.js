@@ -1,5 +1,5 @@
 const canvas=document.getElementById('signal-core'),art=canvas?.parentElement;
-const motion=matchMedia('(prefers-reduced-motion: reduce)');
+if(art)art.dataset.motionPolicy='always';
 let started=false,controller=null,visible=false;
 async function startCore(){
  if(started||!canvas)return;started=true;
@@ -43,16 +43,16 @@ async function startCore(){
   const starGeo=own(new T.BufferGeometry());starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));scene.add(new T.Points(starGeo,own(new T.PointsMaterial({color:0xa2d4f5,size:.006,transparent:true,opacity:.4,depthWrite:false}))));
   let time=0,last=0,frames=0,hidden=false,lost=false,slowFrames=0,quality=renderer.getPixelRatio();
   function draw(){if(lost)return;for(const u of uniforms)u.time.value=time;group.rotation.set(.1+Math.sin(time*.12)*.04,time*.035+.22,.18);core.rotation.set(time*.045,-time*.06,.2);renderer.render(scene,camera);art.dataset.frame=String(++frames);art.dataset.phase=time.toFixed(6);}
-  function loop(now){if(!visible||document.hidden||hidden||motion.matches||lost){last=now;art.dataset.motion='paused';return;}art.dataset.motion='running';if(now-last<33)return;const delta=(now-last)/1000;last=now;time+=Math.max(0,delta);slowFrames=delta>.09?slowFrames+1:0;if(slowFrames>=4&&quality>.55){quality=Math.max(.55,quality*.8);renderer.setPixelRatio(quality);art.dataset.quality=quality.toFixed(2);slowFrames=0;}draw();}
-  function sync(){renderer.setAnimationLoop(null);if(!lost)draw();const playing=visible&&!document.hidden&&!hidden&&!motion.matches&&!lost;if(playing){last=performance.now();renderer.setAnimationLoop(loop);}art.dataset.motion=playing?'running':'paused';}
+  function loop(now){if(!visible||document.hidden||hidden||lost){last=now;art.dataset.motion='paused';return;}art.dataset.motion='running';if(now-last<33)return;const delta=(now-last)/1000;last=now;time+=Math.max(0,delta);slowFrames=delta>.09?slowFrames+1:0;if(slowFrames>=4&&quality>.55){quality=Math.max(.55,quality*.8);renderer.setPixelRatio(quality);art.dataset.quality=quality.toFixed(2);slowFrames=0;}draw();}
+  function sync(){renderer.setAnimationLoop(null);if(!lost)draw();const playing=visible&&!document.hidden&&!hidden&&!lost;if(playing){last=performance.now();renderer.setAnimationLoop(loop);}art.dataset.motion=playing?'running':'paused';}
   const resize=new ResizeObserver(entries=>{const r=entries[0].contentRect;if(r.width<1||r.height<1)return;camera.aspect=r.width/r.height;camera.updateProjectionMatrix();renderer.setSize(r.width,r.height,false);draw();});resize.observe(art);
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;renderer.setAnimationLoop(null);art.dataset.engine='fallback';});canvas.addEventListener('webglcontextrestored',()=>{lost=false;art.dataset.engine='webgl';sync();});
-  document.addEventListener('visibilitychange',sync);motion.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
   const pagehide=event=>{hidden=true;renderer.setAnimationLoop(null);if(!event.persisted){resize.disconnect();for(const resource of resources)resource.dispose();renderer.dispose();}};
   window.addEventListener('pagehide',pagehide);window.addEventListener('pageshow',()=>{hidden=false;sync();});
   art.dataset.engine='webgl';art.dataset.three=T.REVISION;controller={sync};sync();
  }catch{art.dataset.engine='fallback';}
 }
-function syncFallbackMotion(){if(art)art.style.setProperty('--fallback-play',visible&&!document.hidden&&!motion.matches?'running':'paused');}
-if(art){document.addEventListener('visibilitychange',syncFallbackMotion);motion.addEventListener('change',syncFallbackMotion);const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!started)startCore();syncFallbackMotion();controller?.sync();},{threshold:.05});observer.observe(art);}
+function syncFallbackMotion(){if(art)art.style.setProperty('--fallback-play',visible&&!document.hidden?'running':'paused');}
+if(art){document.addEventListener('visibilitychange',syncFallbackMotion);const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!started)startCore();syncFallbackMotion();controller?.sync();},{threshold:.05});observer.observe(art);}
 for(const link of document.querySelectorAll('a[href="#token-search"]'))link.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const input=document.getElementById('discovery-query'),section=document.getElementById('token-search');if(input&&section){event.preventDefault();section.scrollIntoView({block:'start',behavior:'auto'});input.focus({preventScroll:true});}});
