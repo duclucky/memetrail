@@ -6,6 +6,16 @@ Mainnet RPC checks transaction context.
 
 No account, wallet connection, signing, custody or trading.
 
+## Feature pages
+The r63 web UI uses separate routes: Home (/), Discover (/discover),
+Investigate (/stories), Compare (/compare), History (/history) and Docs (/docs).
+Home retains the decorative animated core; the renderer is not loaded by tools.
+Docs includes first use, event methodology, data limits and private API/MCP guides.
+Start forms and Docs work without JavaScript; device history remains local.
+
+See the [release testing procedure](docs/RELEASE_TESTING.md) for required gates,
+portable browser commands and the separate24-hour qualification criteria.
+
 ## Investigate a move
 
 1. Search by token name, symbol or exact Solana mint; match the full mint.

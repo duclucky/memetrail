@@ -62,3 +62,8 @@ body[data-view=landing] .notice-banner{margin:20px clamp(20px,4vw,64px)}
 
 .core-annotations{position:absolute;inset:0;width:100%;height:100%;stroke:#b4dfff5c;stroke-width:.7;fill:none;pointer-events:none}.core-label{border:0;background:transparent;padding:0;font-size:9px;color:#b4dfff}.core-label small{display:block;margin-top:5px;color:#a9b7c3;font:12px/1.5 var(--font-sans);letter-spacing:0;text-transform:none}.label-a{left:4%;top:13%}.label-b{left:77%;top:13%;right:auto}.label-c{left:2%;top:55%;bottom:auto}.label-d{left:77%;top:78%;right:auto;bottom:auto}.label-e{left:6%;bottom:12%}.signal-halo{background:radial-gradient(ellipse,#1b45632b,transparent 68%)}.signal-art[data-engine=webgl] .signal-fallback{opacity:0}
 @media(max-width:760px){.core-label{font-size:7px}.core-label small{font-size:9px}.label-a{left:3%;top:12%}.label-b{left:70%;top:12%}.label-c{left:1%;top:53%}.label-d{left:70%;top:76%}.label-e{left:5%;bottom:12%}.core-annotations{opacity:.65}}
+
+.signal-art[data-engine=webgl] .signal-fallback{opacity:0}.signal-art[data-engine=fallback] canvas{opacity:0}
+
+@keyframes core-fallback-drift{from{transform:translateY(2px) rotate(-1.6deg) scale(.985)}to{transform:translateY(-2px) rotate(1.6deg) scale(1.015)}}
+.signal-art[data-engine=fallback] .signal-fallback{transform-origin:50% 50%;animation:core-fallback-drift 24s ease-in-out infinite alternate;animation-play-state:var(--fallback-play,paused)}

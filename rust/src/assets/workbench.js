@@ -2,6 +2,7 @@ import {validateFocus,readFocus,aroundWindow,withFocus,sourcePath,originMatches,
 // Owner's Stitch design with real server observations; no fixture responses.
 const $ = id => document.getElementById(id);
 const boot = JSON.parse($('memetrail-bootstrap').textContent);
+document.body.dataset.page=boot.view==='discovery'?'discover':boot.view==='compare'?'compare':'investigate';
 document.body.dataset.landingMode=boot.view==='discovery'?'results':boot.error?'error':'home';
 const story = boot.view === 'story' ? boot.report?.story : null;
 const report = story ? boot.report : null;
@@ -37,7 +38,7 @@ function setView(view) {
  stop();
  for(const name of ['landing','workspace','compare']) $('view-'+name).classList.toggle('hidden',name!==view);
  for(const name of ['landing','workspace','compare']) $('tab-'+name).setAttribute('aria-current',name===view?'page':'false');
- $('btn-share').disabled=!story;$('btn-export').disabled=!story;$('tab-workspace').disabled=!story;if(view==='workspace'&&story)renderChart();if(view==='compare'&&comparison)renderComparison();
+ $('btn-share').disabled=!story;$('btn-export').disabled=!story;if(view==='workspace'&&story)renderChart();if(view==='compare'&&comparison)renderComparison();
 }
 function openOverlay(id) {
  if(activeOverlay) closeOverlay(false);
@@ -108,8 +109,21 @@ form.addEventListener('submit',e=>{
  form.setAttribute('aria-busy','true');form.querySelector('[type=submit]').disabled=true;banner('Reading the selected closed UTC window from CoinGecko…');
 });
 window.addEventListener('pageshow',()=>{form.removeAttribute('aria-busy');form.querySelector('[type=submit]').disabled=false;});
+
+function syncNavigation(){
+ if(story){
+  const q=paramsFor(story);q.delete('pool');
+  $('tab-compare').href=withFocus('/compare?'+q,focus,story.mint);
+  $('tab-workspace').href=storyLink(story,focus);
+ }else if(comparison){
+  const available=comparison.rows.find(r=>r.story)?.story;
+  if(available)$('tab-workspace').href=storyLink(available,focus);
+  $('tab-compare').href=withFocus(location.pathname+location.search+location.hash,focus,comparison.mint);
+ }
+}
+
 function lookup(){closeOverlay(false);setView('landing');$('landing-mint').focus();}
-$('nav-brand').onclick=lookup;$('tab-landing').onclick=lookup;$('btn-change-mint').onclick=lookup;$('tab-workspace').onclick=()=>{if(story)setView('workspace');};
+$('btn-change-mint').onclick=()=>{location.href='/stories';};
 for(const btn of document.querySelectorAll('[data-load-case]'))btn.onclick=()=>{
  const cases={satinu:{mint:'wjtfbqJa2fGybxjmL7gqft2fW8S7mBRnx6aXDNTpump',hours:24},spcx:{mint:'SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb',hours:6}};
  location.href='/stories?'+new URLSearchParams({...cases[btn.dataset.loadCase],endUtc:'2026-12-08T01:00',network:'solana'});
@@ -300,7 +314,7 @@ function comparePicker(selectedPools=null){
   finally{clearTimeout(timeout);if(catalogAbort===controller)catalogAbort=null;if(button.isConnected)button.disabled=false;}
  };
 }
-$('tab-compare').onclick=()=>comparison?setView('compare'):comparePicker();
+
 $('btn-go-compare').onclick=comparePicker;$('btn-edit-compare').onclick=comparePicker;
 $('btn-back-ws').onclick=()=>{if(story)setView('workspace');else{const s=comparison?.rows.find(r=>r.story)?.story;if(s)location.href=storyLink(s);else lookup();}};
 $('btn-copy-mint').onclick=async()=>{try{await navigator.clipboard.writeText(story.mint);banner('Mint address copied.');}catch{modal('Copy mint address','<label class="field-group">Full Solana mint<input readonly class="input mono" id="copy-mint-value"></label>');$('copy-mint-value').value=story.mint;$('copy-mint-value').select();}};
@@ -348,7 +362,7 @@ if(story){renderWorkspace();renderOverview();setView('workspace');sharedHash();}
 else if(comparison){renderComparison();setView('compare');}
 else{setView('landing');if(boot.error)banner(boot.error+' Your lookup inputs are preserved; check them and try again.',true);}
 window.addEventListener('hashchange',sharedHash);
-initializeFocus();
+initializeFocus();syncNavigation();
 $('mobile-change-mint').onclick=lookup;
 $('mobile-window').onclick=()=>{
  if(!story)return;
@@ -450,7 +464,7 @@ function renderFocusPanel(){
  $('clear-focus').onclick=()=>{
   focus=null;
   history.replaceState(null,'',withFocus(location.pathname+location.search+location.hash,null,focusMint));
-  renderFocusPanel();saveCurrentHistory();paintHistory();
+  renderFocusPanel();syncNavigation();saveCurrentHistory();paintHistory();
   if(story){renderChart();$('ws-symbol').focus?.();}
   if(comparison)renderComparison();
  };
@@ -473,5 +487,5 @@ function initializeFocus(){
 window.addEventListener('hashchange',()=>{
  const parsed=readFocus(location.hash,focusMint);focus=parsed.focus;
  if(parsed.invalid)banner('The investigation reference was invalid or belongs to another mint and was ignored.',true);
- renderFocusPanel();saveCurrentHistory();paintHistory();if(story)renderChart();if(comparison)renderComparison();
+ renderFocusPanel();syncNavigation();saveCurrentHistory();paintHistory();if(story)renderChart();if(comparison)renderComparison();
 });

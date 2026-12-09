@@ -6,8 +6,8 @@ use crate::{
 };
 use axum::{
     Json, Router,
-    extract::{ConnectInfo, Query, State},
-    http::{HeaderMap, HeaderValue, StatusCode, header},
+    extract::{ConnectInfo, Path, Query, State},
+    http::{HeaderMap, HeaderValue, StatusCode, Uri, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::get,
@@ -88,6 +88,30 @@ pub fn app(history: Option<history::Client>, trusted_proxy: Option<IpAddr>) -> R
         .route("/stories", get(page))
         .route("/discover", get(discovery_page))
         .route("/compare", get(compare_page))
+        .route("/history", get(|| async { web::history_page() }))
+        .route(
+            "/docs",
+            get(|| async { web::docs_page("").expect("docs overview") }),
+        )
+        .route("/docs/{slug}", get(docs_page))
+        .route(
+            "/assets/pages.css",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/css; charset=utf-8")],
+                    include_str!("assets/pages.css"),
+                )
+            }),
+        )
+        .route(
+            "/assets/pages.js",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+                    include_str!("assets/pages.js"),
+                )
+            }),
+        )
         .route("/healthz", get(|| async { StatusCode::OK }))
         .route(
             "/v1/health",
@@ -398,6 +422,7 @@ async fn api(
     }
 }
 async fn page(
+    uri: Uri,
     State(app): State<App>,
     query: Result<Query<StoryQuery>, axum::extract::rejection::QueryRejection>,
 ) -> Response {
@@ -424,7 +449,12 @@ async fn page(
             )
                 .into_response();
         }
-        return web::stories(&query, None, None).into_response();
+        return if uri.path() == "/" {
+            web::home()
+        } else {
+            web::investigate_start(&query, None)
+        }
+        .into_response();
     }
     match load(&app, &query).await {
         Ok(report) => web::stories(&query, Some(&report), None).into_response(),
@@ -747,6 +777,36 @@ async fn compare_page(
         )
             .into_response();
     };
+    if q.pool_a.is_none() && q.pool_b.is_none() && q.pool_c.is_none() {
+        if q.mint.is_none() {
+            if q.end_utc.is_some()
+                || q.hours.is_some()
+                || q.network.as_deref().is_some_and(|n| n != NETWORK)
+            {
+                return (
+                    StatusCode::BAD_REQUEST,
+                    web::compare_start(&q, None, Some("Enter a Solana mint address to begin.")),
+                )
+                    .into_response();
+            }
+            return web::compare_start(&q, None, None).into_response();
+        }
+        let lookup = StoryQuery {
+            mint: q.mint.clone(),
+            pool: None,
+            end_utc: q.end_utc.clone(),
+            hours: q.hours,
+            network: q.network.clone(),
+        };
+        return match load(&app, &lookup).await {
+            Ok(report) => web::compare_start(&q, Some(&report), None).into_response(),
+            Err(error) => (
+                error.status(),
+                web::compare_start(&q, None, Some(error.message())),
+            )
+                .into_response(),
+        };
+    }
     match load_comparison(&app, &q).await {
         Ok(r) => {
             let code = if r.rows.iter().any(|r| r.story.is_some()) {
@@ -837,5 +897,12 @@ async fn discovery_page(
     match result {
         Ok(data) => web::discovery(&q, Some(&data), None).into_response(),
         Err(e) => (e.status(), web::discovery(&q, None, Some(e.message()))).into_response(),
+    }
+}
+
+async fn docs_page(Path(slug): Path<String>) -> Response {
+    match web::docs_page(&slug) {
+        Some(page) => page.into_response(),
+        None => (StatusCode::NOT_FOUND, "Documentation page not found").into_response(),
     }
 }

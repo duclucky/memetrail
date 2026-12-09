@@ -1,7 +1,9 @@
+mod pages;
 use crate::replay::HOUR;
 use axum::response::Html;
 use chrono::Utc;
 use maud::{DOCTYPE, Markup, html};
+pub(crate) use pages::{compare_start, docs_page, history_page, home, investigate_start};
 fn utc(at: i64, format: &str) -> String {
     chrono::DateTime::from_timestamp(at, 0)
         .map(|t| t.format(format).to_string())
@@ -573,7 +575,7 @@ fn stitch_shell(payload: serde_json::Value, fallback: Html<String>) -> Html<Stri
         .map(|(s, _)| s)
         .unwrap_or("");
     Html(format!(
-        r##"<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0F1112"><title>MemeTrail · Market investigation</title><link rel="icon" href="/assets/memetrail-mark.svg"><link rel="stylesheet" href="/assets/workbench.css"><script type="module" src="/assets/workbench.js"></script><script type="module" src="/assets/discovery.js"></script><link rel="stylesheet" href="/assets/technical.css"><script type="module" src="/assets/technical.js"></script></head><body>{}<script id="memetrail-bootstrap" type="application/json">{json}</script><noscript><p>Event-time markers require JavaScript. The server-rendered report and UTC controls remain usable below.</p><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/stories.css"><link rel="stylesheet" href="/assets/technical.css">{body}</noscript></body></html>"##,
+        r##"<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0F1112"><title>MemeTrail · Market investigation</title><link rel="icon" href="/assets/memetrail-mark.svg"><link rel="stylesheet" href="/assets/workbench.css"><script type="module" src="/assets/workbench.js"></script><script type="module" src="/assets/discovery.js"></script><link rel="stylesheet" href="/assets/technical.css"><link rel="stylesheet" href="/assets/pages.css"></head><body>{}<script id="memetrail-bootstrap" type="application/json">{json}</script><noscript><p>Event-time markers require JavaScript. The server-rendered report and UTC controls remain usable below.</p><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/stories.css"><link rel="stylesheet" href="/assets/technical.css">{body}</noscript></body></html>"##,
         include_str!("assets/workbench.html")
     ))
 }
@@ -582,6 +584,9 @@ pub(crate) fn stories(
     report: Option<&StoryResponse>,
     error: Option<&str>,
 ) -> Html<String> {
+    if report.is_none() {
+        return pages::investigate_start(query, error);
+    }
     stitch_shell(
         serde_json::json!({"view":"story","query":query,"report":report,"error":error,"export":report.map(|r|derived_export(&r.story))}),
         fallback_stories(query, report, error),
@@ -592,6 +597,9 @@ pub(crate) fn comparison(
     report: Option<&crate::server::ComparisonReport>,
     error: Option<&str>,
 ) -> Html<String> {
+    if report.is_none() {
+        return pages::compare_start(query, None, error);
+    }
     stitch_shell(
         serde_json::json!({"view":"compare","query":query,"report":report,"error":error}),
         fallback_comparison(query, report, error),

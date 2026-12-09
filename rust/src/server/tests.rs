@@ -86,7 +86,7 @@ async fn bad_inputs_stay_errors_without_fixtures_or_other_networks() {
             .to_vec(),
     )
     .unwrap();
-    assert!(html.contains("MemeTrail") && html.contains("data-story-history"));
+    assert!(html.contains("MemeTrail") && html.contains(r#"href="/history""#));
     assert!(!html.contains("Contagion") && !html.contains("href=\"/account"));
 }
 #[tokio::test]
@@ -193,7 +193,8 @@ async fn regression_comparison_refuses_duplicate_or_missing_pools() {
     let mint = crate::domain::WSOL;
     for path in [
         format!("/v1/stories/compare?mint={mint}&poolA={mint}&poolB={mint}&network=solana"),
-        format!("/compare?mint={mint}&network=solana"),
+        format!("/v1/stories/compare?mint={mint}&network=solana"),
+        format!("/compare?mint={mint}&poolA={mint}&network=solana"),
     ] {
         let r = app
             .clone()
@@ -251,11 +252,11 @@ async fn regression_same_origin_evidence_fetch_is_allowed_by_csp() {
 }
 
 #[tokio::test]
-async fn stitch_shell_bootstraps_safe_query_and_local_assets_without_a_second_lookup() {
+async fn discovery_shell_bootstraps_safe_query_and_local_assets_without_a_second_lookup() {
     let response = app(None, None)
         .oneshot(
             Request::builder()
-                .uri("/stories?mint=%3C%2Fscript%3E%3Csvg%3E&endUtc=2026-12-08T01%3A00&hours=6")
+                .uri("/discover?query=%3C%2Fscript%3E%3Csvg%3E&network=solana")
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -278,8 +279,7 @@ async fn stitch_shell_bootstraps_safe_query_and_local_assets_without_a_second_lo
         .unwrap();
     assert!(!payload.contains("</script>"));
     let value: Value = serde_json::from_str(payload).unwrap();
-    assert_eq!(value["query"]["mint"], "</script><svg>");
-    assert_eq!(value["query"]["hours"], 6);
+    assert_eq!(value["discoveryQuery"]["query"], "</script><svg>");
     assert!(value["report"].is_null());
     assert!(value["error"].is_string());
     assert!(text.contains("<noscript>"));
@@ -687,4 +687,127 @@ async fn p1_regression_malformed_or_duplicate_lookup_queries_cannot_skip_budget(
             );
         }
     }
+}
+
+#[tokio::test]
+async fn feature_pages_have_independent_routes_and_readable_docs() {
+    let router = app(None, None);
+    for (path, heading) in [
+        ("/", "Trace the move."),
+        ("/stories", "Investigate a token"),
+        ("/compare", "Compare pools"),
+        ("/history", "Your investigations"),
+        ("/docs", "MemeTrail documentation"),
+        ("/docs/getting-started", "Your first investigation"),
+        ("/docs/methodology", "How events are detected"),
+        ("/docs/data-quality", "Read the limits"),
+        ("/docs/api", "API and MCP"),
+    ] {
+        let response = router
+            .clone()
+            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+        let body = to_bytes(response.into_body(), 2_000_000).await.unwrap();
+        let text = std::str::from_utf8(&body).unwrap();
+        assert!(
+            text.contains(heading),
+            "{path} missing readable page heading"
+        );
+        assert!(
+            text.contains("href=\"/docs\""),
+            "{path} missing Docs navigation"
+        );
+        if path.starts_with("/docs")
+            || path == "/history"
+            || path == "/stories"
+            || path == "/compare"
+        {
+            assert!(
+                !text.contains("id=\"signal-core\""),
+                "{path} must not embed landing hero"
+            );
+        }
+    }
+    let response = router
+        .oneshot(
+            Request::builder()
+                .uri("/docs/unknown")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn comparison_catalog_step_is_explicit_and_source_failure_stays_an_error() {
+    let router = app(None, None);
+    let response = router
+        .oneshot(
+            Request::builder()
+                .uri(format!(
+                    "/compare?mint={}&network=solana",
+                    crate::domain::WSOL
+                ))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+    let body = to_bytes(response.into_body(), 2_000_000).await.unwrap();
+    let html = std::str::from_utf8(&body).unwrap();
+    assert!(html.contains("Find pools"));
+    assert!(html.contains(crate::domain::WSOL));
+}
+
+#[tokio::test]
+async fn tool_errors_keep_their_feature_page_and_lookup_input() {
+    let router = app(None, None);
+    for (path, title) in [
+        ("/stories?mint=bad".to_owned(), "Investigate a token"),
+        (
+            format!(
+                "/compare?mint={}&poolA={}&poolB={}",
+                crate::domain::WSOL,
+                crate::domain::WSOL,
+                crate::domain::WSOL
+            ),
+            "Compare pools",
+        ),
+    ] {
+        let response = router
+            .clone()
+            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        let body = to_bytes(response.into_body(), 2_000_000).await.unwrap();
+        let html = std::str::from_utf8(&body).unwrap();
+        assert!(html.contains(&format!("<h1>{title}</h1>")));
+        assert!(html.contains(r#"role="alert""#));
+        assert!(!html.contains(r#"id="signal-core""#));
+    }
+}
+
+#[tokio::test]
+async fn investigation_error_form_escapes_and_preserves_lookup_inputs() {
+    let response = app(None, None)
+        .oneshot(
+            Request::builder()
+                .uri("/stories?mint=%3C%2Fscript%3E%3Csvg%3E&endUtc=2026-12-08T01%3A00&hours=6")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let body = to_bytes(response.into_body(), 2_000_000).await.unwrap();
+    let text = std::str::from_utf8(&body).unwrap();
+    assert!(text.contains("&lt;/script&gt;&lt;svg&gt;"));
+    assert!(text.contains("2026-12-08T01:00"));
+    assert!(!text.contains("</script><svg>"));
 }

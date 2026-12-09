@@ -25,7 +25,7 @@ The binary supports dotenv for operator use, so process separation matters.
 |---|---|---|
 | db.env | POSTGRES_USER=memetrail_schema, POSTGRES_DB=memetrail, generated POSTGRES_PASSWORD | PostgreSQL only |
 | history.env | DATABASE_URL for history role, COINGECKO_PRO_API_KEY, SOLANA_RPC_URL, CG limits | Reader only |
-| runtime.env | MEMETRAIL_PRIVATE absolute directory, MEMETRAIL_IMAGE, MEMETRAIL_AGENT_IMAGE, MEMETRAIL_PORT | Compose interpolation |
+| runtime.env | MEMETRAIL_PRIVATE absolute directory, MEMETRAIL_IMAGE, MEMETRAIL_AGENT_IMAGE, MEMETRAIL_PORT; optional MEMETRAIL_APP_IMAGE | Compose interpolation |
 | agent-access.json | Optional integration IDs and SHA256 token digests, allowedHosts | Private agent only |
 | Client secret store | Optional original random64hex integration token | Client only |
 
@@ -67,6 +67,9 @@ Verify table ownership, permissions and the reader connection before proceeding.
 
 Build from source, for example docker build -t memetrail:local .
 Set both image variables in private runtime.env to the actual built tag.
+For a web-only rollout, set optional MEMETRAIL_APP_IMAGE to the reviewed app image;
+otherwise it falls back to MEMETRAIL_IMAGE. Use up -d --no-deps --no-build app
+only after validation. This does not qualify the new image as24-hour tested.
 MEMETRAIL_PORT controls the web loopback binding; choose a free port.
 
 Start database first, provision its history role, then start history and app.

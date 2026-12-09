@@ -24,3 +24,10 @@ budgets. A successful fixture test cannot be relabelled a live-data acceptance.
 Examples use the pinned official Rust MCP SDK. Set private client variables
 through a secret store, keep stdout/stderr free of tokens, and inspect both
 MCP transport status and tool-result semantics.
+
+## r63 release acceptance
+Use [RELEASE_TESTING.md](RELEASE_TESTING.md) as the current release procedure.
+The portable tests/pages.cjs and tests/live-investigation.cjs accept BASE_URL,
+TEST_OUTPUT and operator-supplied live case references; no private QA paths or
+provider credentials are bundled. Existing older visual harnesses retain their
+historical assumptions and are not the r63 multipage acceptance gate.

@@ -37,7 +37,7 @@ services:
       retries: 6
   app:
     stop_grace_period: 120s
-    image: $MEMETRAIL_IMAGE
+    image: ${MEMETRAIL_APP_IMAGE:-${MEMETRAIL_IMAGE}}
     command: ["serve"]
     environment:
       MEMETRAIL_BIND: 0.0.0.0:3000
