@@ -1,0 +1,88 @@
+services:
+  database:
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    env_file: $MEMETRAIL_PRIVATE/db.env
+    volumes:
+      - database-data:/var/lib/postgresql/data
+      - ./sql/001_quota.sql:/docker-entrypoint-initdb.d/001_quota.sql:ro
+    cpus: 1
+    mem_limit: 512m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memetrail_schema -d memetrail"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+  history:
+    stop_grace_period: 600s
+    image: $MEMETRAIL_IMAGE
+    command: ["serve-history"]
+    env_file: $MEMETRAIL_PRIVATE/history.env
+    environment:
+      MEMETRAIL_BIND: 0.0.0.0:3031
+    depends_on:
+      database:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cpus: 1
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/memetrail", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  app:
+    stop_grace_period: 120s
+    image: $MEMETRAIL_IMAGE
+    command: ["serve"]
+    environment:
+      MEMETRAIL_BIND: 0.0.0.0:3000
+    depends_on:
+      history:
+        condition: service_healthy
+    ports: ["127.0.0.1:$MEMETRAIL_PORT:3000"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cpus: 1
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/memetrail", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  agent:
+    profiles: ["agents"]
+    stop_grace_period: 120s
+    image: $MEMETRAIL_AGENT_IMAGE
+    command: ["serve-agent"]
+    environment:
+      MEMETRAIL_BIND: 0.0.0.0:3002
+      MEMETRAIL_HISTORY_HOST: history
+      MEMETRAIL_AGENT_ACCESS_FILE: /run/private/agent-access.json
+    volumes:
+      - $MEMETRAIL_PRIVATE/agent-access.json:/run/private/agent-access.json:ro
+    depends_on:
+      history:
+        condition: service_healthy
+    ports: ["127.0.0.1:38112:3002"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cpus: 1
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/memetrail", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+volumes:
+  database-data:
