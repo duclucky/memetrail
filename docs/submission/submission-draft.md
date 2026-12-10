@@ -47,7 +47,7 @@ research. Source observations and finalized transaction checks answer different
 questions; preserving that distinction makes the investigation more useful.
 
 ## Final actions
-Review the entry, terms and single track. Publish the reviewed repository update,
-upload the <=180second video to YouTube,Loom orX and verify it anonymously.
+The reviewed repository update is public. Review the entry,terms and single track.
+The owner will upload the <=180second video to YouTube,Loom orX and verify it anonymously.
 Insert the real link before submitting. Preparation does not sign terms,
 upload or submit on the entrant's behalf.

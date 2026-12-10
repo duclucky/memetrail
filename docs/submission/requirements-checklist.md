@@ -14,16 +14,16 @@ actual product rather than certifying eligibility or a prize.
 | Item | Current evidence / state |
 |---|---|
 | Hosted app | PASS — https://memetrail.online/,HTTPS and real journeys |
-| Public repo | EXISTS — https://github.com/duclucky/memetrail; M41prepared update not yet published |
+| Public repo | PASS — https://github.com/duclucky/memetrail; current reviewer docs/images published |
 | CoinGecko/Solana | PASS — actual discovery/history + finalized read-only Mainnet context |
 | README setup/env | UPDATED — role-separated setup; Rust build/default and isolated tests |
-| README2–4images | PASS_PREPARED — four current real UI frames, publication pending |
+| README2–4images | PASS — four current real UI frames included in the public README |
 | Video<=180seconds | PASS_LOCAL — r65 actual177seconds,full decode4248frames,English voice/25subtitle cues; public upload pending |
 | Build-window work | OWNER_CONFIRMED — no part before01Dec; new-work statement added |
 | TeamX | OWNER_CONFIRMED — @0xducky1st |
 | Region | Vietnam supplied; absent from current CoinGecko excluded-country list |
 | Personal eligibility/terms | OWNER_FINAL_REVIEW — no signature or legal declaration made by agent |
-| API key confidentiality | Final exact-bundle scan required before publishing |
+| API key confidentiality | PASS — actual credential values scanned in RAM,zero matching files; no secrets published |
 | Source credit | App/README/derived findings/video reviewed; no endorsement claim |
 | Final single track | Analytics recommended; verify on entry |
 | Submission | NOT_SUBMITTED |
