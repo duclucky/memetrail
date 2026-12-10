@@ -1,4 +1,4 @@
-# Release testing — MemeTrail
+# Release testing — MemeTrail r65
 This is the procedure for a new release, not a claim that every gate has passed.
 Run builds, browsers and retained evidence on the authorized server. Keep outputs
 outside the repository. Never substitute fixtures for a live-data result.
@@ -54,7 +54,7 @@ rate-window gap between profiles sharing an IP. Do not spoof IPs or raise limits
 Required: real URL navigation; one clear purpose per feature page; keyboard skip
 link; mobile menu; no horizontal overflow or JS errors; readable Docs/start forms
 without JS; local history clear/error handling. Only Home loads the renderer.
-WebGL phase advances with both normal and reduced system-motion preferences.\nIt pauses offscreen/background and resumes on return. No visible hero motion\ncontrol is present. The CSS fallback also moves with either preference.
+WebGL phase advances with either system motion preference under owner-approvedADR011; it pauses offscreen/background. No visible motion control is shown.
 An unavailable WebGL implementation must show a usable fallback.
 Software-renderer frame counts do not establish a consumer-GPU FPS guarantee.
 
@@ -112,7 +112,12 @@ Do not retry source mismatches until green without retaining and investigating
 the first failure. Capture diagnostic metadata before assertion: status, binding,
 check states, latency and references. Do not store raw provider/RPC/transfers.
 
-## Gate D — new version's finite24-hour qualification
+## Gate D — optional newly authorized finite24-hour qualification
+R65 was promoted under owner-approved17h53m limited acceptance(ADR012).
+The interrupted run staysSTOPPED_FAIL,not24hPASS. This is not a contest requirement.
+Do not start another run just to prepare submission; criteria below apply only
+to a newly authorized qualification.
+
 This requires its own newly authorized run, directory and immutable start/image
 baseline. Never reset, replay or relabel an earlier stopped run. The r62 run
 stopped early for owner-requested r63 deployment; it is not24-hour PASS.
@@ -148,22 +153,3 @@ known credentials. Publish only the reviewed code/docs/tests, never runtime.env,
 private evidence, raw data, artifacts or integration tokens.
 Keep rollback web-only and preserve shared counters. Record which gates actually
 ran, skipped cases and residual limitations. A smoke pass is not product-wide DoD.
-
-
-## Shared-header regression
-Run the configurable harness against an isolated candidate:
-
-~~~sh
-BASE_URL=http://localhost:3000/ TEST_OUTPUT=/tmp/header-acceptance \
-ENGINE=chromium WIDTH=1258 node tests/header.cjs
-~~~
-
-Repeat with Firefox/WebKit and WIDTH=390. It checks six feature routes, a single
-shared header, matching geometry, logo/menu order, active links, mobile navigation
-and no-JS headers. Optional HEADER_CASES is a private JSON file with story and
-compare URL paths including validated source inputs; it enables pinned-window
-links, event inspector, Share/Export and positive no-JS report checks.
-HEADER_REPLAY optionally maps these paths to previously captured HTML response
-files. Report this as captured-source UI replay, not repeated fresh live requests.
-Use a loopback origin for intercepted documents to retain the browser's secure
-local-context resource policy; do not disable browser security.

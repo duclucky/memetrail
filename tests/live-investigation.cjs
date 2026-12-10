@@ -55,7 +55,12 @@ const query=cases[isMobile?'mobile':'desktop'].query;
    await space();await Promise.all([p.waitForURL(u=>u.searchParams.has('poolA')),p.getByRole('button',{name:'Compare selected pools',exact:false}).click()]);await loaded();
    assert.equal(pin().at,focus.at);assert.equal((await boot()).rows.length,3);await space();await p.getByRole('link',{name:'Inspect pool',exact:true}).nth(1).click();await loaded();assert.equal(pin().at,focus.at);result.threePoolAndSwitchPreservesFocus=true;
   }else{
-   const single=cases.mobile.singlePoolQuery;await navigation('Compare');await fill(p.locator('.tool-form'),single);await space();
+   const single=cases.mobile.singlePoolQuery;await navigation('Compare');
+   // Contextual navigation retains the current token. Use the real change-token action.
+   if(await p.locator('.tool-form input[name=mint][type=hidden]').count()){
+    await p.getByRole('link',{name:'Choose a different token',exact:true}).click();await loaded();
+   }
+   await fill(p.locator('.tool-form'),single);await space();
    await Promise.all([p.waitForURL(u=>u.searchParams.get('mint')===single.mint),p.getByRole('button',{name:'Find pools',exact:false}).click()]);await loaded();
    assert((await p.locator('main').innerText()).includes('Only one pool was returned'));assert.equal(await p.getByRole('button',{name:'Compare selected pools',exact:false}).count(),0);
    await space();await p.getByRole('link',{name:'Inspect the available pool',exact:false}).click();await loaded();assert.equal((await boot()).story.coverage.observedHours,0);result.singlePoolAndEmptyCoverage=true;

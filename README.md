@@ -6,6 +6,22 @@ Mainnet RPC checks transaction context.
 
 No account, wallet connection, signing, custody or trading.
 
+**[Open MemeTrail](https://memetrail.online/) · [Docs](https://memetrail.online/docs) · [Reviewer guide](docs/submission/reviewer-guide.md)**
+
+For Solana researchers and market writers: investigate a move in one pool,
+compare source coverage and check a reported event without inventing a cause.
+
+## Actual application screenshots
+![Animated landing](docs/media/memetrail-home.jpg)
+![Historical report and hourly coverage](docs/media/memetrail-investigate.jpg)
+![Same-window pool comparison](docs/media/memetrail-compare.jpg)
+![Mainnet context and unverified fields](docs/media/memetrail-mainnet.jpg)
+
+Real r65 application captured10Dec2026. Historical CoinGecko observations;
+read-only Solana Mainnet evidence. SPCX is a separate technical example,
+not a verified memecoin label. Exact references are in the reviewer guide.
+
+
 ## Feature pages
 The web UI uses separate routes: Home (/), Discover (/discover),
 Investigate (/stories), Compare (/compare), History (/history) and Docs (/docs).
@@ -125,6 +141,35 @@ Each client shares 6 data actions/minute, 60 HTTP requests/minute and 2 active
 data actions across REST/MCP. Provider attempts share 8,000/day, 250/minute and
 a 10% monthly reserve; actual entitlement can tighten limits. Counters survive
 restarts. Never bypass quotas by changing transports, tokens or database ledgers.
+
+## How CoinGecko API is used
+Solana discovery, hourly OHLCV and bounded trades drive the timeline,
+12-hour volume baseline, coverage and comparison. CoinGecko is the observation
+source. Reports retain source hashes and collection times; shared quotas and
+cooldowns survive restarts. [Powered by CoinGecko API](https://www.coingecko.com/en/api/).
+
+## How Solana is used
+Startup verifies Mainnet genesis. Checks read finalized transaction status,
+time, mint/pool context and supported SPL/Token2022 transfer amounts.
+Source calculations are separate. USD valuation, specific swap attribution
+and trader identity remain unverified. No wallet/signing is needed.
+
+## Built during Long Tail
+The owner confirms no part of MemeTrail pre-existed01Dec2026.
+The standalone product, investigation timeline, event-centred navigation,
+multi-pool comparison, Mainnet checks, private MCP integration, feature pages
+and hosted website were developed during the event window.
+This is the entrant's attestation, not independent authorship certification.
+Entrant:[@0xducky1st](https://x.com/0xducky1st).
+Recommended single track:Analytics, Data & Media.
+
+## Verification and known limits
+See [current verification](docs/STATUS.md). The owner accepted17h53m of operational
+evidence; this is not completed24-hour qualification or an uptime SLA.
+Missing source observations, changed reports and provider/RPC failures stay explicit.
+Complimentary provider access ends31Dec2026; operation afterward requires
+authorized access. No overage or replacement paid plan is enabled.
+[Submission fields](docs/submission/submission-draft.md).
 
 ## Data and licensing
 

@@ -25,7 +25,7 @@ The binary supports dotenv for operator use, so process separation matters.
 |---|---|---|
 | db.env | POSTGRES_USER=memetrail_schema, POSTGRES_DB=memetrail, generated POSTGRES_PASSWORD | PostgreSQL only |
 | history.env | DATABASE_URL for history role, COINGECKO_PRO_API_KEY, SOLANA_RPC_URL, CG limits | Reader only |
-| runtime.env | MEMETRAIL_PRIVATE absolute directory, MEMETRAIL_IMAGE, MEMETRAIL_AGENT_IMAGE, MEMETRAIL_PORT; optional MEMETRAIL_APP_IMAGE | Compose interpolation |
+| runtime.env | MEMETRAIL_PRIVATE absolute directory, MEMETRAIL_IMAGE, MEMETRAIL_AGENT_IMAGE, MEMETRAIL_PORT | Compose interpolation |
 | agent-access.json | Optional integration IDs and SHA256 token digests, allowedHosts | Private agent only |
 | Client secret store | Optional original random64hex integration token | Client only |
 
@@ -67,10 +67,19 @@ Verify table ownership, permissions and the reader connection before proceeding.
 
 Build from source, for example docker build -t memetrail:local .
 Set both image variables in private runtime.env to the actual built tag.
-For a web-only rollout, set optional MEMETRAIL_APP_IMAGE to the reviewed app image;
-otherwise it falls back to MEMETRAIL_IMAGE. Use up -d --no-deps --no-build app
-only after validation. This does not qualify the new image as24-hour tested.
 MEMETRAIL_PORT controls the web loopback binding; choose a free port.
+Example runtime.env interpolation fields, outside source:
+~~~dotenv
+MEMETRAIL_PRIVATE=/absolute/private/memetrail
+MEMETRAIL_IMAGE=memetrail:local
+MEMETRAIL_APP_IMAGE=memetrail:local
+MEMETRAIL_AGENT_IMAGE=memetrail:local
+MEMETRAIL_PORT=38110
+MEMETRAIL_TRUSTED_PROXY_IP=
+~~~
+Leave proxy trust empty for direct loopback access. For an owned proxy, pin only
+its exact containerIP with the connector network address. Never trust arbitrary
+forwarded headers. The production tunnel is not needed for a private judge install.
 
 Start database first, provision its history role, then start history and app.
 A representative command structure is:
@@ -121,7 +130,8 @@ Bearer access; public OAuth/distribution is a separate deployment decision.
 ## What has and has not been rehearsed
 
 The existing private deployment, actual API/MCP journeys, model-selected tool
-calls and role-separated runtime have been exercised; see [STATUS.md](STATUS.md).
-A fresh judge-owned deployment with a new provider grant is not represented as
-having passed a live end-to-end installation. Complete that rehearsal and the
-public-release checklist before claiming reviewer accessibility.
+calls and role-separated runtime are verified in the M20/M21 evidence records.
+A fresh judge-owned provider grant has not been exercised. Build/config and
+isolated database fixtures are distinct from that claim. The public app needs
+no judge credential; a new reader needs its own authorized grant/MainnetRPC.
+Never copy the owner's key into a second quota ledger.

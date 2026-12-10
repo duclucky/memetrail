@@ -41,6 +41,7 @@ services:
     command: ["serve"]
     environment:
       MEMETRAIL_BIND: 0.0.0.0:3000
+      MEMETRAIL_TRUSTED_PROXY_IP: $MEMETRAIL_TRUSTED_PROXY_IP
     depends_on:
       history:
         condition: service_healthy
